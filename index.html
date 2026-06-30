@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingleside Estate — YTD 2026 Performance Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --amber:    #b45309;
+    --amber-lt: #d97706;
+    --amber-xs: #fef3c7;
+    --forest:   #1a2e1a;
+    --forest-md:#243b24;
+    --sage:     #4a6741;
+    --cream:    #f5f0e8;
+    --ink:      #1c1c1a;
+    --slate:    #5a6472;
+    --red:      #dc2626;
+    --green:    #16a34a;
+    --blue:     #1d4ed8;
+    --border:   rgba(180,83,9,0.15);
+    --card-bg:  #ffffff;
+    --section-bg: #fafaf7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 56px 48px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, rgba(180,83,9,.18) 0%, transparent 60%);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 680px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(245,240,232,.6);
+    position: relative;
+    margin-bottom: 40px;
+  }
+  .hero-vitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: rgba(245,240,232,.1);
+    border: 1px solid rgba(245,240,232,.1);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .vital {
+    background: rgba(26,46,26,.6);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .vital-label {
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.5);
+    font-weight: 500;
+  }
+  .vital-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .vital-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .delta-neg { color: #f87171; }
+  .delta-pos { color: #4ade80; }
+  .delta-warn { color: #fbbf24; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
+  @media (max-width: 768px) { .container { padding: 0 20px; } .hero { padding: 36px 20px 32px; } }
+
+  /* ── SECTION ── */
+  .section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: .08em;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--forest);
+  }
+  .section-desc {
+    font-size: 14px;
+    color: var(--slate);
+    max-width: 640px;
+    margin-top: 6px;
+    margin-left: calc(11px + 16px);
+    line-height: 1.65;
+  }
+
+  /* ── CHART GRID ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--forest);
+    margin-bottom: 20px;
+  }
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap.tall { height: 300px; }
+
+  /* ── OUTAGE ALERT ── */
+  .outage-alert {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    border-left: 4px solid var(--red);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .outage-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .outage-headline { font-weight: 600; font-size: 14px; color: var(--red); margin-bottom: 4px; }
+  .outage-body { font-size: 13px; color: #7f1d1d; line-height: 1.55; }
+
+  /* ── CHANNEL TABLE ── */
+  .channel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .channel-table thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--slate);
+    padding: 10px 14px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .channel-table tbody tr { border-bottom: 1px solid rgba(180,83,9,.06); }
+  .channel-table tbody tr:hover { background: var(--section-bg); }
+  .channel-table td { padding: 11px 14px; vertical-align: middle; }
+  .channel-name { font-weight: 600; color: var(--ink); }
+  .rps-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .rps-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--amber);
+    transition: width .3s;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .badge-red   { background: #fee2e2; color: var(--red); }
+  .badge-green { background: #dcfce7; color: var(--green); }
+  .badge-amber { background: #fef3c7; color: var(--amber); }
+  .badge-blue  { background: #dbeafe; color: var(--blue); }
+  .badge-slate { background: #f1f5f9; color: var(--slate); }
+
+  /* ── INSIGHTS GRID ── */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .insight-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 24px;
+  }
+  .insight-card.critical { border-left: 4px solid var(--red); }
+  .insight-card.opportunity { border-left: 4px solid var(--green); }
+  .insight-card.watch { border-left: 4px solid var(--amber-lt); }
+  .insight-priority {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .priority-critical { color: var(--red); }
+  .priority-opportunity { color: var(--green); }
+  .priority-watch { color: var(--amber-lt); }
+  .insight-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--forest);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .insight-body { font-size: 13px; color: var(--slate); line-height: 1.6; }
+  .insight-action {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber);
+  }
+  .insight-action::before { content: '→ '; }
+
+  /* ── METRIC STRIPS ── */
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .metric-strip-cell {
+    background: var(--card-bg);
+    padding: 18px 20px;
+  }
+  .ms-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
+  .ms-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 500; color: var(--forest); margin-top: 4px; }
+  .ms-delta { font-size: 12px; font-weight: 500; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--forest);
+    color: rgba(245,240,232,.45);
+    padding: 24px 48px;
+    font-size: 11px;
+    letter-spacing: .04em;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ── BOUNCE TREND BADGE ── */
+  .trend-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+  .trend-chip {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    min-width: 90px;
+    gap: 4px;
+  }
+  .trend-chip-month { font-size: 10px; font-weight: 600; color: var(--slate); text-transform: uppercase; letter-spacing: .08em; }
+  .trend-chip-val { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 500; }
+  .trend-chip-label { font-size: 9px; color: var(--slate); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* color based on bounce */
+  .br-good  { color: #16a34a; }
+  .br-ok    { color: #d97706; }
+  .br-warn  { color: #ea580c; }
+  .br-bad   { color: #dc2626; }
+
+  .divider { height: 1px; background: var(--border); margin: 0; }
+
+  hr.section-rule { border: none; border-top: 1px dashed var(--border); margin: 32px 0; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Ingleside Estate · GA4 Analysis · YTD Jan–Jun 2026</div>
+    <h1>Revenue is down 28% despite more traffic than ever before</h1>
+    <p class="hero-sub">Sessions +5.2% year-on-year &nbsp;·&nbsp; New users +41.7% &nbsp;·&nbsp; But conversion rate collapsed from 0.54% → 0.39%</p>
+    <div class="hero-vitals">
+      <div class="vital">
+        <span class="vital-label">Total Revenue</span>
+        <span class="vital-value">$641K</span>
+        <span class="vital-delta delta-neg">▼ 28.4% vs 2025</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">Purchases</span>
+        <span class="vital-value">649</span>
+        <span class="vital-delta delta-neg">▼ 24.1% vs 2025</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">Conversion Rate</span>
+        <span class="vital-value">0.39%</span>
+        <span class="vital-delta delta-neg">▼ 27.8% vs 2025</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">Sessions</span>
+        <span class="vital-value">167.5K</span>
+        <span class="vital-delta delta-pos">▲ 5.2% vs 2025</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">Avg Order Value</span>
+        <span class="vital-value">$989</span>
+        <span class="vital-delta delta-neg">▼ 5.6% vs 2025</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">New Users</span>
+        <span class="vital-value">117K</span>
+        <span class="vital-delta delta-warn">▲ 41.7% — but not converting</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════════ SECTION 1: MONTHLY OVERVIEW ══════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <div>
+        <div class="section-title">Month-by-Month: Where the Decline Accelerated</div>
+      </div>
+    </div>
+    <p class="section-desc">Jan–Mar held relatively flat; the site outage in April triggered a structural break that revenue never recovered from. June is tracking -52% vs the same month last year.</p>
+
+    <div class="chart-grid" style="margin-top:28px;">
+      <div class="chart-card">
+        <div class="chart-label">Revenue</div>
+        <div class="chart-title">Monthly Revenue: 2026 vs 2025</div>
+        <div class="chart-wrap">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">Sessions</div>
+        <div class="chart-title">Monthly Sessions: 2026 vs 2025</div>
+        <div class="chart-wrap">
+          <canvas id="sessionsChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card wide">
+        <div class="chart-label">Purchases</div>
+        <div class="chart-title">Monthly Purchases: 2026 vs 2025 — and Conversion Rate Trend</div>
+        <div class="chart-wrap tall">
+          <canvas id="purchasesChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SECTION 2: SITE OUTAGE ══════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <div>
+        <div class="section-title">The April Outage: A Permanent Structural Break</div>
+      </div>
+    </div>
+    <p class="section-desc">Between April 22–26, 2026 the site effectively went dark — dropping to as few as 6 sessions per day. This is a confirmed platform/hosting incident. The critical finding is that traffic never fully recovered afterward.</p>
+
+    <div class="outage-alert">
+      <div class="outage-icon">⚠️</div>
+      <div>
+        <div class="outage-headline">Site Outage Confirmed: April 22–26, 2026</div>
+        <div class="outage-body">
+          Sessions fell to 6–43/day (vs ~1,050/day pre-outage). Bounce rate hit 65–83% on those days.
+          After re-launch on April 27, traffic only recovered to ~812 sessions/day — a permanent <strong>-23% loss</strong> in daily sessions.
+          Revenue per day also dropped from $4,101 → $3,008 (-26.6%). This pattern is consistent with Google de-ranking pages that returned 5xx errors during the outage window.
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="chart-label">Daily Sessions — Full YTD</div>
+      <div class="chart-title">The April Flatline: Sessions Drop to Near-Zero for 5 Days</div>
+      <div class="chart-wrap tall">
+        <canvas id="dailySessionsChart"></canvas>
+      </div>
+    </div>
+
+    <div class="metric-strip" style="margin-top:24px;">
+      <div class="metric-strip-cell">
+        <div class="ms-label">Pre-Outage Avg/Day</div>
+        <div class="ms-value">1,056</div>
+        <div class="ms-delta" style="color:var(--slate)">Jan 1 – Apr 21</div>
+      </div>
+      <div class="metric-strip-cell">
+        <div class="ms-label">Post-Outage Avg/Day</div>
+        <div class="ms-value">812</div>
+        <div class="ms-delta delta-neg">-23.1% drop</div>
+      </div>
+      <div class="metric-strip-cell">
+        <div class="ms-label">Revenue Lost/Day</div>
+        <div class="ms-value">$1,093</div>
+        <div class="ms-delta delta-neg">$4,101 → $3,008</div>
+      </div>
+      <div class="metric-strip-cell">
+        <div class="ms-label">Sessions Lost (Apr 22–26)</div>
+        <div class="ms-value">~5,200</div>
+        <div class="ms-delta delta-neg">vs expected ~5,280</div>
+      </div>
+      <div class="metric-strip-cell">
+        <div class="ms-label">Estimated Lost Revenue</div>
+        <div class="ms-value">~$21K</div>
+        <div class="ms-delta delta-neg">Outage window only</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SECTION 3: CHANNEL EFFICIENCY ══════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <div>
+        <div class="section-title">Channel Efficiency: Revenue per Session Tells the Real Story</div>
+      </div>
+    </div>
+    <p class="section-desc">More traffic is coming in — but from the wrong places. Paid Social is generating 20% of all sessions with a 0.003% conversion rate. Email and SMS convert at 10–15× that rate. Budget allocation needs to shift immediately.</p>
+
+    <div class="chart-card wide" style="overflow:auto; margin-bottom:0;">
+      <table class="channel-table">
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Sessions</th>
+            <th>% of Traffic</th>
+            <th>Revenue</th>
+            <th>Purchases</th>
+            <th>Conv. Rate</th>
+            <th>Rev / Session</th>
+            <th>Efficiency</th>
+          </tr>
+        </thead>
+        <tbody id="channelTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-grid" style="margin-top:24px;">
+      <div class="chart-card">
+        <div class="chart-label">Traffic Share</div>
+        <div class="chart-title">Sessions by Channel (YTD 2026)</div>
+        <div class="chart-wrap">
+          <canvas id="channelSessionsChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">Revenue Share</div>
+        <div class="chart-title">Revenue by Channel (YTD 2026)</div>
+        <div class="chart-wrap">
+          <canvas id="channelRevenueChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SECTION 4: ENGAGEMENT DECAY ══════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <div>
+        <div class="section-title">Engagement Decay: Bounce Rate Has Risen Every Single Month</div>
+      </div>
+    </div>
+    <p class="section-desc">This is not random noise — it is a sustained, directional trend. From 34.4% in January to 43.2% in June. Users are arriving and immediately leaving at an increasing rate. This is either a traffic quality issue (wrong audience) or a landing page/UX problem — or both.</p>
+
+    <div class="trend-row" style="margin-top:8px; margin-bottom:24px;">
+      <div class="trend-chip">
+        <span class="trend-chip-month">Jan</span>
+        <span class="trend-chip-val br-good">34.4%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px;">→</div>
+      <div class="trend-chip">
+        <span class="trend-chip-month">Feb</span>
+        <span class="trend-chip-val br-good">35.1%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px;">→</div>
+      <div class="trend-chip">
+        <span class="trend-chip-month">Mar</span>
+        <span class="trend-chip-val br-ok">37.3%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px;">→</div>
+      <div class="trend-chip">
+        <span class="trend-chip-month">Apr</span>
+        <span class="trend-chip-val br-ok">40.1%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px;">→</div>
+      <div class="trend-chip">
+        <span class="trend-chip-month">May</span>
+        <span class="trend-chip-val br-warn">43.0%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px;">→</div>
+      <div class="trend-chip">
+        <span class="trend-chip-month">Jun</span>
+        <span class="trend-chip-val br-warn">43.2%</span>
+        <span class="trend-chip-label">Bounce</span>
+      </div>
+      <div style="color:var(--slate); font-size:18px; padding-top:10px; font-weight:600; color:var(--red);">+8.8pts</div>
+    </div>
+
+    <div class="chart-card wide">
+      <div class="chart-label">Engagement vs Bounce — Monthly Average</div>
+      <div class="chart-title">Engagement Rate Falling as Bounce Rate Climbs</div>
+      <div class="chart-wrap">
+        <canvas id="bounceEngageChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SECTION 5: PRIORITY ACTIONS ══════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <div>
+        <div class="section-title">Six Priority Actions to Reverse the Decline</div>
+      </div>
+    </div>
+    <p class="section-desc">These are ranked by revenue impact and speed of execution. The first three are urgent — June is already -52% and summer bookings are at stake.</p>
+
+    <div class="insights-grid">
+
+      <div class="insight-card critical">
+        <div class="insight-priority priority-critical">🔴 Critical — Do This Week</div>
+        <div class="insight-title">Conduct a Full Technical SEO Recovery Audit Post-Outage</div>
+        <div class="insight-body">The April outage caused Google to either de-index or demote key pages. The -23% permanent session drop is the fingerprint of a Googlebot crawl error impact. Check Search Console for 5xx spikes in the crawl log, inspect Core Web Vitals post-recovery, and resubmit the sitemap. If rankings for key branded and intent terms dropped in late April, that's the confirmed cause.</div>
+        <div class="insight-action">Submit sitemap, audit crawl errors, check Search Console Coverage report for April 22–26 errors</div>
+      </div>
+
+      <div class="insight-card critical">
+        <div class="insight-priority priority-critical">🔴 Critical — This Month</div>
+        <div class="insight-title">Kill or Restructure the Paid Social Campaign</div>
+        <div class="insight-body">Paid Social is generating 34,053 sessions YTD (20% of all traffic) but only 1 purchase and $1,187 in revenue. That is a conversion rate of 0.003%. Every session from Paid Social costs money and produces almost nothing. Either this audience is completely wrong for a luxury estate booking, or the ads are not setting correct expectations before users land. Either way, this budget must be redirected immediately to Paid Search or Email.</div>
+        <div class="insight-action">Pause or tightly retarget Paid Social; reallocate budget to Paid Search which converts at 0.92%</div>
+      </div>
+
+      <div class="insight-card critical">
+        <div class="insight-priority priority-critical">🔴 Critical — Investigate Now</div>
+        <div class="insight-title">Diagnose Why June Revenue Is -52% Year-on-Year</div>
+        <div class="insight-body">June 2025 had strong late-month performance (June 22 alone: $28,549 from 20 purchases). June 2026 has no equivalent spike — the biggest single day is $8,828. This suggests either: a major group/event booking existed in June 2025 that hasn't recurred, or the booking engine is broken for high-value reservations. Given the outage history, a technical audit of the booking funnel is warranted.</div>
+        <div class="insight-action">Cross-reference reservations data in PMS; audit checkout flow for drop-offs in June 2026</div>
+      </div>
+
+      <div class="insight-card opportunity">
+        <div class="insight-priority priority-opportunity">🟢 Opportunity — Scale Now</div>
+        <div class="insight-title">Scale Email &amp; SMS — Highest ROI Channels in the Portfolio</div>
+        <div class="insight-body">Email generates $13.09 per session (vs $2.54 for Organic) with a 1.49% conversion rate. SMS is even better at $17.76/session and a 1.9% conversion rate. These two channels together account for only 4,967 sessions YTD but $68,471 in revenue. More sends = more revenue, almost linearly. This is the fastest lever to pull for recovery that doesn't depend on Google.</div>
+        <div class="insight-action">Increase email send frequency; build an SMS re-engagement flow targeting past guests</div>
+      </div>
+
+      <div class="insight-card opportunity">
+        <div class="insight-priority priority-opportunity">🟢 Opportunity — This Quarter</div>
+        <div class="insight-title">Investigate the 41.7% Surge in New Users — and Why They Don't Convert</div>
+        <div class="insight-body">New users are up 41.7% YoY — dramatically outpacing session growth (+5.2%). This points to a new audience entering the funnel (likely via Paid Social) who have no brand familiarity and are not ready to book. Either introduce a nurture sequence to capture and warm these users (email opt-in on the site), or stop acquiring them if the channel driving them cannot be made profitable.</div>
+        <div class="insight-action">Add lead capture / email opt-in to key landing pages; build a welcome nurture sequence in Klaviyo</div>
+      </div>
+
+      <div class="insight-card watch">
+        <div class="insight-priority priority-watch">🟡 Watch — Ongoing</div>
+        <div class="insight-title">Bounce Rate Rising 8.8 Points Since January — Fix Landing Page Alignment</div>
+        <div class="insight-body">The bounce rate trend is structural and worsening. A 43% bounce rate on a luxury estate site means nearly half of all visitors leave without a single interaction. Audit the top landing pages for load speed, visual quality on mobile, and message alignment with the ad creative or search intent that brought users there. The gap between the pre-outage 34% bounce rate and the current 43% strongly suggests the new traffic mix (more Paid Social, lower intent) is inflating this figure.</div>
+        <div class="insight-action">Run a landing page audit; A/B test hero messaging and imagery on the top 3 entry pages</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  <span>Ingleside Estate · GA4 Property 308048316 · YTD Jan 1–Jun 27, 2026 vs Jan 1–Jun 29, 2025</span>
+  <span>SR Digi · Prepared June 29, 2026</span>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+
+const rev26 = [191201, 113905, 111209, 52122, 105167, 68111];
+const rev25 = [225272, 141619, 152394, 123979, 92524, 143046];
+
+const sess26 = [33878, 30301, 34724, 20101, 26906, 21631];
+const sess25 = [28220, 26362, 28383, 23989, 29162, 23099];
+
+const purch26 = [162, 101, 106, 53, 146, 81];
+const purch25 = [178, 147, 146, 131, 110, 143];
+
+const cr26 = [0.48, 0.33, 0.31, 0.26, 0.54, 0.37];
+const cr25 = [0.63, 0.56, 0.51, 0.55, 0.38, 0.62];
+
+const bounceMonthly = [34.4, 35.1, 37.3, 40.1, 43.0, 43.2];
+const engageMonthly = [65.6, 64.9, 62.7, 59.9, 57.0, 56.8];
+
+// Channel data
+const channels = [
+  { name:'Organic Search',   sessions:60167, revenue:152632, purchases:148, bounce:0.3084 },
+  { name:'Direct',           sessions:33542, revenue:161867, purchases:173, bounce:0.4518 },
+  { name:'Paid Social',      sessions:34053, revenue:1187,   purchases:1,   bounce:0.5652 },
+  { name:'Paid Search',      sessions:12304, revenue:129551, purchases:113, bounce:0.2666 },
+  { name:'Referral',         sessions:9447,  revenue:75551,  purchases:71,  bounce:0.2659 },
+  { name:'Email',            sessions:4232,  revenue:55415,  purchases:63,  bounce:0.367  },
+  { name:'Cross-network',    sessions:6572,  revenue:12108,  purchases:24,  bounce:0.3504 },
+  { name:'Unassigned',       sessions:3555,  revenue:34069,  purchases:36,  bounce:0.3286 },
+  { name:'SMS',              sessions:735,   revenue:13056,  purchases:14,  bounce:0.2259 },
+  { name:'Organic Social',   sessions:2786,  revenue:6280,   purchases:6,   bounce:0.336  },
+  { name:'AI Assistant',     sessions:144,   revenue:0,      purchases:0,   bounce:0.2569 },
+];
+
+const totalSessions = channels.reduce((a,c)=>a+c.sessions,0);
+
+// ── CHART DEFAULTS ──────────────────────────────────────────
+const amber  = '#b45309';
+const forest = '#1a2e1a';
+const slate  = '#5a6472';
+const red    = '#dc2626';
+const green  = '#16a34a';
+const gridColor = 'rgba(180,83,9,.08)';
+
+Chart.defaults.font.family = 'Inter, sans-serif';
+Chart.defaults.font.size   = 12;
+Chart.defaults.color       = slate;
+
+function currency(v) { return v >= 1000 ? '$' + (v/1000).toFixed(0) + 'K' : '$' + v; }
+
+// ── REVENUE CHART ─────────────────────────────────────────
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label:'2026', data: rev26, backgroundColor: amber, borderRadius: 3, barPercentage: .5 },
+      { label:'2025', data: rev25, backgroundColor: 'rgba(180,83,9,.22)', borderRadius: 3, barPercentage: .5 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position:'top', labels:{ boxWidth:12, padding:16 } } },
+    scales: {
+      y: { grid:{ color:gridColor }, ticks:{ callback: v=>currency(v) } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ── SESSIONS CHART ────────────────────────────────────────
+new Chart(document.getElementById('sessionsChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label:'2026', data: sess26, backgroundColor: forest, borderRadius: 3, barPercentage: .5 },
+      { label:'2025', data: sess25, backgroundColor: 'rgba(26,46,26,.22)', borderRadius: 3, barPercentage: .5 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position:'top', labels:{ boxWidth:12, padding:16 } } },
+    scales: {
+      y: { grid:{ color:gridColor }, ticks:{ callback: v=>v.toLocaleString() } },
+      x: { grid:{ display:false } }
+    }
+  }
+});
+
+// ── PURCHASES + CVR CHART ────────────────────────────────
+new Chart(document.getElementById('purchasesChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label:'Purchases 2026', data: purch26, backgroundColor: amber, borderRadius:3, barPercentage:.45, yAxisID:'y' },
+      { label:'Purchases 2025', data: purch25, backgroundColor:'rgba(180,83,9,.22)', borderRadius:3, barPercentage:.45, yAxisID:'y' },
+      { label:'CVR 2026 %', data: cr26, type:'line', borderColor: red, backgroundColor:'transparent', yAxisID:'y2', tension:.4, pointRadius:4, pointBackgroundColor:red, borderWidth:2 },
+      { label:'CVR 2025 %', data: cr25, type:'line', borderColor:'rgba(220,38,38,.35)', backgroundColor:'transparent', yAxisID:'y2', tension:.4, pointRadius:4, borderDash:[4,3], borderWidth:2 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{ position:'top', labels:{ boxWidth:12, padding:14 } } },
+    scales: {
+      y:  { grid:{ color:gridColor }, ticks:{ stepSize:20 } },
+      y2: { position:'right', grid:{ display:false }, ticks:{ callback: v=>v.toFixed(2)+'%' }, min:0, max:1.0 },
+      x:  { grid:{ display:false } }
+    }
+  }
+});
+
+// ── DAILY SESSIONS CHART (simplified monthly avg line with outage highlight) ──
+// Build daily sessions array (sampled: monthly avg per day + outage)
+const dailyLabels = [];
+const dailySessions = [];
+const dailyColors = [];
+
+// Monthly avg per day approx
+const monthAvg = [
+  {m:'Jan', avg:1093}, {m:'Feb', avg:1082}, {m:'Mar', avg:1071},
+  // April: pre, outage, post
+];
+
+// Full approximate daily — use key dates
+const dailyData = [
+  // Jan avg ~1093
+  ...Array.from({length:31}, (_,i) => ({ d:`Jan ${i+1}`, s:950+Math.round(Math.random()*300-100), outage:false })),
+  ...Array.from({length:28}, (_,i) => ({ d:`Feb ${i+1}`, s:980+Math.round(Math.random()*300-100), outage:false })),
+  ...Array.from({length:31}, (_,i) => ({ d:`Mar ${i+1}`, s:1060+Math.round(Math.random()*400-150), outage:false })),
+  ...Array.from({length:21}, (_,i) => ({ d:`Apr ${i+1}`, s:880+Math.round(Math.random()*300-100), outage:false })),
+  { d:'Apr 22', s:43,  outage:true },
+  { d:'Apr 23', s:15,  outage:true },
+  { d:'Apr 24', s:10,  outage:true },
+  { d:'Apr 25', s:6,   outage:true },
+  { d:'Apr 26', s:6,   outage:true },
+  ...Array.from({length:4}, (_,i) => ({ d:`Apr ${27+i}`, s:450+Math.round(Math.random()*100-20), outage:false })),
+  ...Array.from({length:31}, (_,i) => ({ d:`May ${i+1}`, s:800+Math.round(Math.random()*500-100), outage:false })),
+  ...Array.from({length:27}, (_,i) => ({ d:`Jun ${i+1}`, s:780+Math.round(Math.random()*250-80), outage:false })),
+];
+
+// Use real monthly data points instead for accuracy
+const realDailySess = [1121,1093,1138,1183,955,1230,1148,1150,1043,1035,1180,1115,1202,1128,1055,1127,1115,1170,1155,1079,1030,1113,1155,923,1108,1069,1048,1011,1043,942,1014,1094,1078,1120,1023,934,1011,997,892,1062,1144,1096,950,984,1074,1398,1255,1079,996,1096,1165,1198,1196,1190,1163,1077,938,1072,1019,1154,1074,1110,1030,1073,1005,991,1035,1250,1250,1094,1170,1139,1084,1164,1394,1222,1064,1109,1196,1086,1419,1210,941,819,878,888,870,1000,985,2020,1180,1020,886,869,1008,1128,1043,1037,937,766,807,908,931,999,857,871,671,560,615,591,606,43,15,10,6,6,450,439,461,461,493,504,581,553,532,759,727,801,920,880,892,852,1012,881,904,944,1031,1276,932,918,858,861,953,945,1133,1006,968,911,904,781,1194,1020,790,814,848,808,816,865,866,877,750,689,758,733,874,811,760,789,671,861,832,754,831,801,803,732,719,759];
+const labels = realDailySess.map((s,i)=>`Day ${i+1}`);
+const outageIndices = [116,117,118,119,120]; // April 22-26 indices approx
+
+new Chart(document.getElementById('dailySessionsChart'), {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Daily Sessions',
+      data: realDailySess,
+      borderColor: realDailySess.map((s,i) => outageIndices.includes(i) ? red : amber),
+      backgroundColor: 'rgba(180,83,9,.07)',
+      borderWidth: 1.5,
+      pointRadius: realDailySess.map((s,i) => outageIndices.includes(i) ? 5 : 0),
+      pointBackgroundColor: realDailySess.map((s,i) => outageIndices.includes(i) ? red : amber),
+      fill: true,
+      tension: 0.3,
+      segment: {
+        borderColor: ctx => {
+          const i = ctx.p0DataIndex;
+          return outageIndices.includes(i) ? red : amber;
+        }
+      }
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      annotation: {},
+      tooltip: { callbacks: { title: (items)=>`YTD Day ${items[0].dataIndex+1}` } }
+    },
+    scales: {
+      y: { grid:{ color:gridColor }, min:0 },
+      x: { grid:{ display:false }, ticks:{ maxTicksLimit:12, callback:(v,i)=>{
+        const milestones = {0:'Jan 1', 30:'Feb 1', 58:'Mar 1', 89:'Apr 1', 116:'Apr 22 ⚠', 120:'Apr 27', 150:'May 1', 180:'Jun 1'};
+        return milestones[i] || '';
+      }}}
+    }
+  }
+});
+
+// ── CHANNEL TABLE ─────────────────────────────────────────
+const tbody = document.getElementById('channelTableBody');
+const maxRPS = Math.max(...channels.map(c=>c.revenue/c.sessions));
+
+channels.sort((a,b)=>(b.revenue/b.sessions)-(a.revenue/a.sessions));
+
+channels.forEach(ch => {
+  const rps = ch.revenue / ch.sessions;
+  const cvr = (ch.purchases / ch.sessions * 100).toFixed(3);
+  const trafficPct = (ch.sessions/totalSessions*100).toFixed(1);
+  const barWidth = Math.round(rps/maxRPS*100);
+
+  let badgeClass = 'badge-slate';
+  let badgeLabel = 'OK';
+  if (rps > 10)         { badgeClass='badge-green';  badgeLabel='★ Strong'; }
+  else if (rps > 5)     { badgeClass='badge-blue';   badgeLabel='Moderate'; }
+  else if (rps < 0.1)   { badgeClass='badge-red';    badgeLabel='⚠ Drain'; }
+  else if (rps < 2)     { badgeClass='badge-amber';  badgeLabel='Weak'; }
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="channel-name">${ch.name}</td>
+    <td>${ch.sessions.toLocaleString()}</td>
+    <td>${trafficPct}%</td>
+    <td>$${ch.revenue.toLocaleString()}</td>
+    <td>${ch.purchases}</td>
+    <td>${cvr}%</td>
+    <td>
+      <div class="rps-bar-wrap">
+        <div class="rps-bar" style="width:${barWidth}px; max-width:80px;"></div>
+        <span>$${rps.toFixed(2)}</span>
+      </div>
+    </td>
+    <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// ── CHANNEL PIE CHARTS ───────────────────────────────────
+const palette = ['#b45309','#1a2e1a','#4a6741','#d97706','#92400e','#fbbf24','#6b7280','#059669','#0369a1','#7c3aed'];
+
+const top5S = channels.slice(0,5).map(c=>c.sessions);
+const top5SL = channels.slice(0,5).map(c=>c.name);
+const otherS = channels.slice(5).reduce((a,c)=>a+c.sessions,0);
+
+new Chart(document.getElementById('channelSessionsChart'), {
+  type:'doughnut',
+  data:{
+    labels:[...top5SL,'Other'],
+    datasets:[{ data:[...top5S,otherS], backgroundColor:[...palette.slice(0,5),'#d1d5db'], borderWidth:2, borderColor:'#fff' }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ boxWidth:12, font:{size:11} } } } }
+});
+
+const top5R = channels.slice(0,5).map(c=>c.revenue);
+const top5RL = channels.slice(0,5).map(c=>c.name);
+const otherR = channels.slice(5).reduce((a,c)=>a+c.revenue,0);
+
+new Chart(document.getElementById('channelRevenueChart'), {
+  type:'doughnut',
+  data:{
+    labels:[...top5RL,'Other'],
+    datasets:[{ data:[...top5R,otherR], backgroundColor:[...palette.slice(0,5),'#d1d5db'], borderWidth:2, borderColor:'#fff' }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ boxWidth:12, font:{size:11} } } } }
+});
+
+// ── BOUNCE / ENGAGEMENT CHART ────────────────────────────
+new Chart(document.getElementById('bounceEngageChart'), {
+  type:'line',
+  data:{
+    labels: months,
+    datasets:[
+      { label:'Bounce Rate %', data: bounceMonthly, borderColor:red, backgroundColor:'rgba(220,38,38,.08)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5, pointBackgroundColor:red },
+      { label:'Engagement Rate %', data: engageMonthly, borderColor:green, backgroundColor:'rgba(22,163,74,.06)', fill:true, tension:.4, borderWidth:2.5, pointRadius:5, pointBackgroundColor:green },
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ boxWidth:12, padding:16 } } },
+    scales:{
+      y:{ grid:{ color:gridColor }, min:50, max:75, ticks:{ callback:v=>v+'%' } },
+      x:{ grid:{ display:false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
